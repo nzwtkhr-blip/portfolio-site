@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Takaharu Nozawa — Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #fff;
+      color: #222;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* === ヘッダー === */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 40px;
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      border-bottom: 1px solid #eee;
+    }
+    .logo {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    nav { display: flex; gap: 24px; }
+    nav a {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #999;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    nav a:hover { color: #222; }
+    nav a.active { color: #222; border-bottom: 1px solid #222; padding-bottom: 2px; }
+
+    /* ナビ波打ちアニメーション：順番にポンと上がる */
+    nav a {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: navWave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    nav a:nth-child(1) { animation-delay: 0.15s; }
+    nav a:nth-child(2) { animation-delay: 0.25s; }
+    nav a:nth-child(3) { animation-delay: 0.35s; }
+    nav a:nth-child(4) { animation-delay: 0.45s; }
+    nav a:nth-child(5) { animation-delay: 0.55s; }
+    @keyframes navWave {
+      0% { opacity: 0; transform: translateY(14px); }
+      50% { opacity: 1; transform: translateY(-4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === グリッド === */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      padding: 24px 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* === カード === */
+    .card {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      cursor: pointer;
+      background: #f5f5f5;
+      border-radius: 4px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .card:hover {
+      transform: scale(1.06);
+      z-index: 10;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.18);
+    }
+    .card:hover img {
+      transform: scale(1.05);
+    }
+
+    /* ホバー時の動画iframe（YouTube UIを隠すため拡大してクロップ） */
+    .card .video-wrap {
+      position: absolute;
+      top: -10%; left: -10%;
+      width: 120%; height: 120%;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .card .video-wrap iframe {
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .card:hover .video-wrap {
+      opacity: 1;
+    }
+    /* YouTube iframe表示時のみサムネを薄くする */
+    .card.playing:hover img {
+      opacity: 0.15;
+    }
+
+    /* カードオーバーレイ */
+    .card-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px 12px;
+      background: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 3;
+      pointer-events: none;
+    }
+    /* ホバー時のテキストは非表示（クリーンな見た目優先） */
+    .card:hover .card-info { opacity: 0; }
+    .card-info h3 {
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+    .card-info p {
+      font-size: 10px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 2px;
+    }
+
+    /* 写真バッジ */
+    .badge-photo {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: rgba(255,255,255,0.9);
+      color: #333;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      z-index: 3;
+      text-transform: uppercase;
+    }
+
+    /* === モーダル（動画再生） === */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-video {
+      width: min(400px, 90vw);
+      aspect-ratio: 9/16;
+      position: relative;
+    }
+    .modal-video iframe {
+      width: 100%; height: 100%;
+      border: none;
+      border-radius: 8px;
+    }
+    .modal-close {
+      position: fixed;
+      top: 20px; right: 28px;
+      font-size: 28px;
+      color: #fff;
+      cursor: pointer;
+      z-index: 1001;
+      font-weight: 300;
+    }
+
+    /* === 写真ギャラリーモーダル === */
+    .gallery-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.97);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 60px 40px;
+    }
+    .gallery-overlay.open { display: block; }
+    .gallery-close {
+      position: fixed;
+      top: 20px; right: 28px;
+      font-size: 28px;
+      color: #222;
+      cursor: pointer;
+      z-index: 1001;
+      font-weight: 300;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .gallery-grid img {
+      width: 100%;
+      border-radius: 4px;
+    }
+    .gallery-title {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* === フッター === */
+    footer {
+      text-align: center;
+      padding: 48px 40px;
+      border-top: 1px solid #eee;
+      margin-top: 24px;
+    }
+    footer .name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    footer .title {
+      font-size: 10px;
+      color: #999;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+    footer .links {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    footer .links a {
+      font-size: 10px;
+      color: #999;
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: color 0.3s;
+    }
+    footer .links a:hover { color: #222; }
+
+    /* === レスポンシブ === */
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 768px) {
+      header { padding: 16px 20px; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px; }
+      nav { gap: 16px; }
+      nav a { font-size: 10px; }
+    }
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* === ドラッグ&ドロップ === */
+    .card[draggable="true"] { cursor: grab; }
+    .card.dragging {
+      opacity: 0.4;
+      transform: scale(0.95);
+      cursor: grabbing;
+    }
+    .card.drag-over {
+      outline: 2px dashed #999;
+      outline-offset: -2px;
+    }
+
+    /* === フェードインアニメーション === */
+    .card {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.4s ease forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Takaharu Nozawa</div>
+    <nav>
+      <a href="/" class="active">Fashion</a>
+      <a href="/sns.html">SNS</a>
+      <a href="/others.html">Others</a>
+      <a href="/about.html">About</a>
+      <a href="mailto:nozawa.takaharu@gmail.com">Contact</a>
+    </nav>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <div class="name">Takaharu Nozawa</div>
+    <div class="title">VIDEO PRODUCTION / DIRECTOR / EDITOR</div>
+    <div class="links">
+      <a href="https://www.instagram.com/takaharu_nozawa/" target="_blank">Instagram</a>
+      <a href="mailto:nozawa.takaharu@gmail.com">Email</a>
+    </div>
+  </footer>
+
+  <!-- 動画モーダル -->
+  <div class="modal-overlay" id="videoModal" onclick="closeVideoModal(event)">
+    <span class="modal-close" onclick="closeVideoModal()">&times;</span>
+    <div class="modal-video">
+      <iframe id="modalIframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- 写真ギャラリーモーダル -->
+  <div class="gallery-overlay" id="galleryModal">
+    <span class="gallery-close" onclick="closeGallery()">&times;</span>
+    <div class="gallery-title" id="galleryTitle"></div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+
+  <script>
+    // === ファッション系の作品データ ===
+    // リンクを後から追加しやすい構造
+    // type: "video" → ホバーで再生、クリックで大きく再生
+    // type: "photo" → クリックで写真ギャラリー表示
+    // vid: YouTubeの動画ID（ホバー再生に使用）
+    // url: 外部リンク（Instagram等。クリックで新タブ）
+    // thumbnail: サムネイル画像URL（必須。なければプレースホルダー表示）
+    const works = [
+      // ↓↓↓ ここにファッション系の動画・写真を追加 ↓↓↓
+      // 例:
+      // { title: "Fashion Film 01", role: "撮影・編集", type: "video", vid: "YouTubeID", thumbnail: "サムネURL" },
+      // { title: "Street Snap", role: "撮影・編集", type: "video", url: "https://instagram.com/p/xxx/", thumbnail: "サムネURL" },
+      // { title: "Lookbook", role: "撮影", type: "photo", thumbnail: "カバー画像URL", photos: ["写真1.jpg", "写真2.jpg"] },
+
+      // ファッション系作品（Instagram）
+      { title: "Fashion 01", role: "撮影・編集", type: "video", url: "https://www.instagram.com/reel/DTr5dKnkqX9/", thumbnail: "thumbnails/fashion_01.jpg" },
+      { title: "Fashion 02", role: "撮影・編集", type: "video", url: "https://www.instagram.com/reel/DVN08Z-EkuE/", thumbnail: "thumbnails/fashion_02.jpg" },
+      { title: "Fashion 03", role: "撮影・編集", type: "video", url: "https://www.instagram.com/reel/DS1LrbjElrA/", thumbnail: "thumbnails/fashion_03.jpg" },
+      { title: "Fashion 04", role: "撮影・編集", type: "video", url: "https://www.instagram.com/p/DOM4z1ZEnAt/", thumbnail: "thumbnails/fashion_04.jpg" },
+      { title: "Fashion 05", role: "撮影・編集", type: "video", url: "https://www.instagram.com/p/DE6jKLWyqj2/", thumbnail: "thumbnails/fashion_05.jpg" },
+      { title: "Fashion 06", role: "撮影・編集", type: "video", url: "https://www.instagram.com/p/DSzYngskRth/", thumbnail: "thumbnails/fashion_06.jpg" },
+      { title: "Fashion 07", role: "撮影・編集", type: "video", url: "https://www.instagram.com/p/DS_XdmMEk5H/", thumbnail: "thumbnails/fashion_07.jpg" },
+      { title: "Fashion 08", role: "撮影・編集", type: "video", url: "https://www.instagram.com/p/DO8ZO2bEvXD/", thumbnail: "thumbnails/fashion_08.jpg" },
+      { title: "Fashion 09", role: "撮影・編集", type: "video", url: "https://www.instagram.com/p/DU-bKvJEu-9/", thumbnail: "thumbnails/fashion_09.jpg" },
+      { title: "Fashion 10", role: "撮影・編集", type: "video", url: "https://www.instagram.com/p/C1CJ8tYSQ8w/", thumbnail: "thumbnails/fashion_10.jpg" },
+    ];
+
+    // 保存された並び順があれば適用
+    const savedOrder = localStorage.getItem('fashion_order');
+    if (savedOrder) {
+      try {
+        const order = JSON.parse(savedOrder);
+        // タイトルの順番で並び替え（新しく追加された作品は末尾に）
+        const ordered = [];
+        const remaining = [...works];
+        order.forEach(title => {
+          const idx = remaining.findIndex(w => w.title === title);
+          if (idx !== -1) {
+            ordered.push(remaining.splice(idx, 1)[0]);
+          }
+        });
+        // 保存されていない新作品を末尾に追加
+        ordered.push(...remaining);
+        works.length = 0;
+        ordered.forEach(w => works.push(w));
+      } catch(e) {}
+    }
+
+    // 並び順を保存する関数
+    function saveOrder() {
+      const cards = [...grid.children];
+      const titles = cards.map(c => c.querySelector('h3')?.textContent || '');
+      localStorage.setItem('fashion_order', JSON.stringify(titles));
+    }
+
+    const grid = document.getElementById('grid');
+    let hoverTimer = null;
+
+    // YouTubeサムネイル取得
+    function getThumb(work) {
+      if (work.thumbnail) return work.thumbnail;
+      if (work.vid) return `https://img.youtube.com/vi/${work.vid}/maxresdefault.jpg`;
+      return '';
+    }
+
+    // グリッド描画
+    works.forEach((work, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.animationDelay = `${i * 0.06}s`;
+
+      const thumb = getThumb(work);
+
+      // サムネイル画像
+      if (thumb) {
+        const img = document.createElement('img');
+        img.src = thumb;
+        img.alt = work.title;
+        img.loading = 'lazy';
+        img.onerror = function() {
+          if (this.src.includes('maxresdefault')) {
+            this.src = this.src.replace('maxresdefault', 'hqdefault');
+          }
+        };
+        card.appendChild(img);
+      } else {
+        // サムネイルなし → プレースホルダー
+        const ph = document.createElement('div');
+        ph.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f0f0f0;';
+        ph.innerHTML = `<span style="font-size:11px;color:#aaa;letter-spacing:1px;text-align:center;padding:8px;">${work.title}</span>`;
+        card.appendChild(ph);
+      }
+
+      // 写真バッジ
+      if (work.type === 'photo') {
+        const badge = document.createElement('div');
+        badge.className = 'badge-photo';
+        badge.textContent = 'Photo';
+        card.appendChild(badge);
+      }
+
+      // ホバー動画プレビュー（YouTube動画のみ）
+      if (work.vid) {
+        card.addEventListener('mouseenter', () => {
+          hoverTimer = setTimeout(() => {
+            if (!card.querySelector('.video-wrap')) {
+              card.classList.add('playing');
+              const wrap = document.createElement('div');
+              wrap.className = 'video-wrap';
+              const iframe = document.createElement('iframe');
+              iframe.src = `https://www.youtube.com/embed/${work.vid}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist=${work.vid}&modestbranding=1&iv_load_policy=3&disablekb=1`;
+              iframe.allow = 'autoplay';
+              wrap.appendChild(iframe);
+              card.appendChild(wrap);
+              requestAnimationFrame(() => { wrap.style.opacity = '1'; });
+            }
+          }, 500);
+        });
+        card.addEventListener('mouseleave', () => {
+          clearTimeout(hoverTimer);
+          card.classList.remove('playing');
+          const wrap = card.querySelector('.video-wrap');
+          if (wrap) wrap.remove();
+        });
+      }
+
+      // カード情報オーバーレイ
+      const info = document.createElement('div');
+      info.className = 'card-info';
+      info.innerHTML = `<h3>${work.title}</h3><p>${work.role}</p>`;
+      card.appendChild(info);
+
+      // クリック処理（ドラッグ中は無視）
+      let isDragging = false;
+      card.addEventListener('dragstart', () => { isDragging = true; });
+      card.addEventListener('dragend', () => { setTimeout(() => { isDragging = false; }, 100); });
+      card.addEventListener('click', () => {
+        if (isDragging) return;
+        if (work.type === 'photo') {
+          openGallery(work);
+        } else if (work.vid) {
+          openVideoModal(work);
+        } else if (work.url) {
+          window.open(work.url, '_blank');
+        }
+      });
+
+      // ドラッグ&ドロップ
+      card.draggable = true;
+      card.addEventListener('dragstart', (e) => {
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        dragSrcEl = card;
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        document.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+      });
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        card.classList.add('drag-over');
+      });
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+      });
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        if (dragSrcEl !== card) {
+          // 位置を入れ替え
+          const allCards = [...grid.children];
+          const fromIdx = allCards.indexOf(dragSrcEl);
+          const toIdx = allCards.indexOf(card);
+          if (fromIdx < toIdx) {
+            grid.insertBefore(dragSrcEl, card.nextSibling);
+          } else {
+            grid.insertBefore(dragSrcEl, card);
+          }
+          // 並び順を保存
+          saveOrder();
+        }
+      });
+
+      grid.appendChild(card);
+    });
+
+    let dragSrcEl = null;
+
+    // === 動画モーダル ===
+    function openVideoModal(work) {
+      const modal = document.getElementById('videoModal');
+      document.getElementById('modalIframe').src =
+        `https://www.youtube.com/embed/${work.vid}?autoplay=1&rel=0&modestbranding=1`;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeVideoModal(e) {
+      if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close')) return;
+      document.getElementById('modalIframe').src = '';
+      document.getElementById('videoModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // === 写真ギャラリー ===
+    function openGallery(work) {
+      const overlay = document.getElementById('galleryModal');
+      document.getElementById('galleryTitle').textContent = work.title;
+      const galleryGrid = document.getElementById('galleryGrid');
+      galleryGrid.innerHTML = '';
+
+      if (work.photos && work.photos.length > 0) {
+        work.photos.forEach(src => {
+          const img = document.createElement('img');
+          img.src = src;
+          img.loading = 'lazy';
+          galleryGrid.appendChild(img);
+        });
+      } else {
+        galleryGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#999;font-size:13px;">写真は準備中です</p>';
+      }
+
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeGallery() {
+      document.getElementById('galleryModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ESCキー
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeVideoModal();
+        closeGallery();
+      }
+    });
+  </script>
+
+</body>
+</html>
