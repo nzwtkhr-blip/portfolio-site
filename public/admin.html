@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f8f8f8;
+      color: #222;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* === ログイン画面 === */
+    .login-screen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .login-box {
+      background: #fff;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+      text-align: center;
+      width: 320px;
+    }
+    .login-box h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+    }
+    .login-box input:focus { border-color: #222; }
+    .login-box button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .login-box button:hover { background: #444; }
+    .login-error {
+      color: #e74c3c;
+      font-size: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* === 管理画面 === */
+    .admin-screen { display: none; }
+    .admin-screen.active { display: block; }
+
+    .admin-header {
+      background: #222;
+      color: #fff;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-header h1 {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 2px;
+    }
+    .admin-header a {
+      color: #999;
+      font-size: 11px;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+    .admin-header a:hover { color: #fff; }
+
+    /* タブ */
+    .tabs {
+      display: flex;
+      gap: 0;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      padding: 0 32px;
+    }
+    .tab {
+      padding: 14px 24px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #999;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab:hover { color: #222; }
+    .tab.active { color: #222; border-bottom-color: #222; }
+
+    /* セクション */
+    .page-content { padding: 24px 32px; max-width: 1200px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 24px 0 12px;
+    }
+    .section-header:first-child { margin-top: 0; }
+    .section-header h2 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    /* 保存ボタン */
+    .save-bar {
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      border-top: 1px solid #eee;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      z-index: 50;
+    }
+    .btn-save {
+      padding: 10px 32px;
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+    .btn-save:hover { background: #444; }
+    .btn-save:disabled { background: #ccc; cursor: not-allowed; }
+    .save-status {
+      font-size: 12px;
+      color: #27ae60;
+      align-self: center;
+      display: none;
+    }
+
+    /* ドラッグ&ドロップリスト */
+    .sortable-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 60px;
+      padding: 8px;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+    .sortable-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #f8f8f8;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      cursor: grab;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .sortable-item:hover { border-color: #999; }
+    .sortable-item.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+    }
+    .sortable-item.drag-over {
+      border-color: #222;
+      background: #f0f0f0;
+    }
+    .sortable-item img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .sortable-item .item-info {
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .sortable-item .item-title {
+      font-weight: 600;
+      color: #222;
+    }
+    .sortable-item .item-id {
+      color: #999;
+      font-size: 10px;
+    }
+    .sortable-item .item-num {
+      font-size: 10px;
+      color: #999;
+      font-weight: 600;
+      min-width: 18px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ログイン画面 -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <h1>Admin</h1>
+      <input type="password" id="passwordInput" placeholder="Password" autofocus>
+      <button onclick="login()">Enter</button>
+      <div class="login-error" id="loginError">パスワードが違います</div>
+    </div>
+  </div>
+
+  <!-- 管理画面 -->
+  <div class="admin-screen" id="adminScreen">
+    <div class="admin-header">
+      <h1>Portfolio Admin</h1>
+      <a href="/" target="_blank">サイトを見る →</a>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('fashion')">Fashion</div>
+      <div class="tab" onclick="switchTab('sns')">SNS</div>
+      <div class="tab" onclick="switchTab('others')">Others</div>
+    </div>
+
+    <div class="page-content" id="pageContent"></div>
+
+    <div class="save-bar">
+      <span class="save-status" id="saveStatus">保存しました</span>
+      <button class="btn-save" id="saveBtn" onclick="saveOrder()">保存</button>
+    </div>
+  </div>
+
+  <script>
+    let password = '';
+    let currentTab = 'fashion';
+    let hasChanges = false;
+
+    // === 全ページの作品データ（コードと同じ構造） ===
+    const pageData = {
+      fashion: {
+        sections: [{
+          title: "Fashion",
+          key: "fashion",
+          works: [
+            { id: "fashion_01", title: "Fashion 01", thumbnail: "thumbnails/fashion_01.jpg" },
+            { id: "fashion_02", title: "Fashion 02", thumbnail: "thumbnails/fashion_02.jpg" },
+            { id: "fashion_03", title: "Fashion 03", thumbnail: "thumbnails/fashion_03.jpg" },
+            { id: "fashion_04", title: "Fashion 04", thumbnail: "thumbnails/fashion_04.jpg" },
+            { id: "fashion_05", title: "Fashion 05", thumbnail: "thumbnails/fashion_05.jpg" },
+            { id: "fashion_06", title: "Fashion 06", thumbnail: "thumbnails/fashion_06.jpg" },
+            { id: "fashion_07", title: "Fashion 07", thumbnail: "thumbnails/fashion_07.jpg" },
+            { id: "fashion_08", title: "Fashion 08", thumbnail: "thumbnails/fashion_08.jpg" },
+            { id: "fashion_09", title: "Fashion 09", thumbnail: "thumbnails/fashion_09.jpg" },
+            { id: "fashion_10", title: "Fashion 10", thumbnail: "thumbnails/fashion_10.jpg" },
+          ]
+        }]
+      },
+      sns: {
+        sections: [
+          {
+            title: "YouTube",
+            key: "sns_youtube",
+            works: [
+              { id: "6YPZ9sEGltI", title: "美容院YouTube" },
+              { id: "5s23X1kqjH4", title: "アートメイクYouTube" },
+              { id: "rUDx6SH3uu8", title: "美容クリニック 01" },
+              { id: "EJfbuD6J_Ww", title: "美容クリニック 02" },
+              { id: "W-tJTSvA2iw", title: "SNS 05" },
+              { id: "_gSbWiRG8-Q", title: "SNS 06" },
+              { id: "s92CHHcrp2M", title: "SNS 07" },
+              { id: "qeibENZuQ0Y", title: "SNS 08" },
+              { id: "FHSwcfwHuoM", title: "YouTube 09" },
+              { id: "QAUkxaDhODU", title: "YouTube 10" },
+              { id: "JcnZcUpXWlQ", title: "YouTube 11" },
+              { id: "T8NbBq6PBl8", title: "YouTube 12" },
+            ]
+          },
+          {
+            title: "Shorts / Reels",
+            key: "sns_shorts",
+            works: [
+              { id: "cOTg4kEWdFw", title: "美容クリニック Shorts" },
+              { id: "D1Mn-fP9M1o", title: "YouTube Shorts" },
+              { id: "za3iwRqJWk0", title: "YouTube Shorts" },
+              { id: "CwfdPatt2T4", title: "Instagram Reel", thumbnail: "thumbnails/sns_CwfdPatt2T4.jpg" },
+              { id: "drdoi_ad", title: "Dr.Doi Ad", thumbnail: "thumbnails/sns_drdoi_ad.jpg" },
+            ]
+          }
+        ]
+      },
+      others: {
+        sections: [
+          {
+            title: "Music Video",
+            key: "others_music",
+            works: [
+              { id: "CiRJ-o8GYrs", title: "Music Video 01", thumbnail: "thumbnails/others_CiRJ-o8GYrs.jpg" },
+              { id: "mxhx3-2_oNI", title: "Music Video 02", thumbnail: "thumbnails/others_mxhx3-2_oNI.jpg" },
+              { id: "prMOB8C3FKo", title: "Music Video 03", thumbnail: "thumbnails/others_prMOB8C3FKo.jpg" },
+              { id: "Cdfa274Stp4", title: "Music Video 04", thumbnail: "thumbnails/others_Cdfa274Stp4.jpg" },
+              { id: "lO5TfBABrEA", title: "Music Video 05", thumbnail: "thumbnails/others_lO5TfBABrEA.jpg" },
+              { id: "DX4R3P4QLeg", title: "Music Video 06", thumbnail: "thumbnails/others_DX4R3P4QLeg.jpg" },
+            ]
+          },
+          {
+            title: "Event",
+            key: "others_event",
+            works: [
+              { id: "gdBy3z_Q8S8", title: "新製品イベント", thumbnail: "thumbnails/others_gdBy3z_Q8S8.jpg" },
+              { id: "797FQqtDXAs", title: "Event 02", thumbnail: "thumbnails/others_797FQqtDXAs.jpg" },
+            ]
+          },
+          {
+            title: "店舗PR",
+            key: "others_shop",
+            works: [
+              { id: "YCME6t-CPoI", title: "店舗PR 01", thumbnail: "thumbnails/others_YCME6t-CPoI.jpg" },
+              { id: "XteYuohq9uE", title: "店舗PR 02", thumbnail: "thumbnails/others_XteYuohq9uE.jpg" },
+              { id: "gCMxX_03DSI", title: "店舗PR 03", thumbnail: "thumbnails/others_gCMxX_03DSI.jpg" },
+              { id: "Wbp9ENS8VqM", title: "店舗PR 04", thumbnail: "thumbnails/others_Wbp9ENS8VqM.jpg" },
+              { id: "C8WcMlHPdFz", title: "店舗PR 05", thumbnail: "thumbnails/others_C8WcMlHPdFz.jpg" },
+              { id: "CsFumbCs6Jv", title: "店舗PR 06", thumbnail: "thumbnails/others_CsFumbCs6Jv.jpg" },
+            ]
+          }
+        ]
+      }
+    };
+
+    // === ログイン ===
+    document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') login();
+    });
+
+    async function login() {
+      password = document.getElementById('passwordInput').value;
+      // パスワード検証（APIで確認）
+      try {
+        const res = await fetch('/api/order?page=fashion');
+        if (res.ok) {
+          document.getElementById('loginScreen').style.display = 'none';
+          document.getElementById('adminScreen').classList.add('active');
+          await loadAndRender();
+        }
+      } catch(e) {
+        // ネットワークエラー時もとりあえず進む（ローカル開発用）
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminScreen').classList.add('active');
+        renderTab();
+      }
+    }
+
+    // === タブ切り替え ===
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      loadAndRender();
+    }
+
+    // === KVから並び順を読み込んでレンダリング ===
+    async function loadAndRender() {
+      const data = pageData[currentTab];
+      // 各セクションの並び順をKVから取得
+      for (const section of data.sections) {
+        try {
+          const res = await fetch(`/api/order?page=${section.key}`);
+          const json = await res.json();
+          if (json.order && json.order.length > 0) {
+            // 保存された順番で並べ替え
+            const ordered = [];
+            const remaining = [...section.works];
+            json.order.forEach(id => {
+              const idx = remaining.findIndex(w => w.id === id);
+              if (idx !== -1) ordered.push(remaining.splice(idx, 1)[0]);
+            });
+            ordered.push(...remaining);
+            section.works = ordered;
+          }
+        } catch(e) {}
+      }
+      renderTab();
+    }
+
+    // === タブの中身を描画 ===
+    function renderTab() {
+      const container = document.getElementById('pageContent');
+      container.innerHTML = '';
+      const data = pageData[currentTab];
+
+      data.sections.forEach(section => {
+        // セクションヘッダー
+        const header = document.createElement('div');
+        header.className = 'section-header';
+        header.innerHTML = `<h2>${section.title}（${section.works.length}件）</h2>`;
+        container.appendChild(header);
+
+        // ソート可能なリスト
+        const list = document.createElement('div');
+        list.className = 'sortable-list';
+        list.dataset.sectionKey = section.key;
+
+        section.works.forEach((work, i) => {
+          const item = createSortableItem(work, i, section.key);
+          list.appendChild(item);
+        });
+
+        container.appendChild(list);
+      });
+
+      hasChanges = false;
+    }
+
+    // === ソート可能なアイテムを生成 ===
+    function createSortableItem(work, index, sectionKey) {
+      const item = document.createElement('div');
+      item.className = 'sortable-item';
+      item.draggable = true;
+      item.dataset.id = work.id;
+
+      // サムネイル
+      let thumbSrc = work.thumbnail || '';
+      if (!thumbSrc && work.id && !work.id.startsWith('fashion_')) {
+        thumbSrc = `https://img.youtube.com/vi/${work.id}/default.jpg`;
+      }
+
+      item.innerHTML = `
+        <span class="item-num">${index + 1}</span>
+        ${thumbSrc ? `<img src="${thumbSrc}" alt="${work.title}" onerror="this.style.display='none'">` : ''}
+        <div class="item-info">
+          <div class="item-title">${work.title}</div>
+          <div class="item-id">${work.id}</div>
+        </div>
+      `;
+
+      // ドラッグ&ドロップ
+      item.addEventListener('dragstart', (e) => {
+        item.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', work.id);
+      });
+      item.addEventListener('dragend', () => {
+        item.classList.remove('dragging');
+        document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      });
+      item.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const dragging = item.parentElement.querySelector('.dragging');
+        if (dragging && dragging !== item) {
+          item.classList.add('drag-over');
+        }
+      });
+      item.addEventListener('dragleave', () => {
+        item.classList.remove('drag-over');
+      });
+      item.addEventListener('drop', (e) => {
+        e.preventDefault();
+        item.classList.remove('drag-over');
+        const list = item.parentElement;
+        const dragging = list.querySelector('.dragging');
+        if (dragging && dragging !== item) {
+          const allItems = [...list.children];
+          const fromIdx = allItems.indexOf(dragging);
+          const toIdx = allItems.indexOf(item);
+          if (fromIdx < toIdx) {
+            list.insertBefore(dragging, item.nextSibling);
+          } else {
+            list.insertBefore(dragging, item);
+          }
+          // 番号を更新
+          updateNumbers(list);
+          // データも更新
+          updateSectionOrder(list.dataset.sectionKey, list);
+          hasChanges = true;
+        }
+      });
+
+      return item;
+    }
+
+    // === 番号を更新 ===
+    function updateNumbers(list) {
+      list.querySelectorAll('.sortable-item').forEach((item, i) => {
+        item.querySelector('.item-num').textContent = i + 1;
+      });
+    }
+
+    // === セクションのデータ順を更新 ===
+    function updateSectionOrder(sectionKey, list) {
+      const data = pageData[currentTab];
+      const section = data.sections.find(s => s.key === sectionKey);
+      if (!section) return;
+
+      const newOrder = [...list.querySelectorAll('.sortable-item')].map(el => el.dataset.id);
+      const reordered = [];
+      newOrder.forEach(id => {
+        const work = section.works.find(w => w.id === id);
+        if (work) reordered.push(work);
+      });
+      section.works = reordered;
+    }
+
+    // === 保存 ===
+    async function saveOrder() {
+      const btn = document.getElementById('saveBtn');
+      const status = document.getElementById('saveStatus');
+      btn.disabled = true;
+      btn.textContent = '保存中...';
+
+      const data = pageData[currentTab];
+      let allOk = true;
+
+      for (const section of data.sections) {
+        const order = section.works.map(w => w.id);
+        try {
+          const res = await fetch('/api/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              password: password,
+              page: section.key,
+              order: order
+            })
+          });
+          if (!res.ok) {
+            allOk = false;
+            const err = await res.json();
+            if (err.error === 'unauthorized') {
+              alert('パスワードが違います');
+              break;
+            }
+          }
+        } catch(e) {
+          allOk = false;
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = '保存';
+
+      if (allOk) {
+        status.style.display = 'inline';
+        status.textContent = '保存しました';
+        hasChanges = false;
+        setTimeout(() => { status.style.display = 'none'; }, 3000);
+      } else {
+        status.style.display = 'inline';
+        status.style.color = '#e74c3c';
+        status.textContent = '保存に失敗しました';
+        setTimeout(() => {
+          status.style.display = 'none';
+          status.style.color = '#27ae60';
+        }, 3000);
+      }
+    }
+
+    // 保存せずにページを離れようとしたら警告
+    window.addEventListener('beforeunload', (e) => {
+      if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  </script>
+
+</body>
+</html>

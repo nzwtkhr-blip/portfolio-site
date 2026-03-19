@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Takaharu Nozawa — Others</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #fff;
+      color: #222;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* === ヘッダー === */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 40px;
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      border-bottom: 1px solid #eee;
+    }
+    .logo {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    nav { display: flex; gap: 24px; }
+    nav a {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #999;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    nav a:hover { color: #222; }
+    nav a.active { color: #222; border-bottom: 1px solid #222; padding-bottom: 2px; }
+
+    /* ナビ波打ちアニメーション：順番にポンと上がる */
+    nav a {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: navWave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    nav a:nth-child(1) { animation-delay: 0.15s; }
+    nav a:nth-child(2) { animation-delay: 0.25s; }
+    nav a:nth-child(3) { animation-delay: 0.35s; }
+    nav a:nth-child(4) { animation-delay: 0.45s; }
+    nav a:nth-child(5) { animation-delay: 0.55s; }
+    @keyframes navWave {
+      0% { opacity: 0; transform: translateY(14px); }
+      50% { opacity: 1; transform: translateY(-4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === セクション見出し === */
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #222;
+      padding: 32px 40px 8px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* === 横型グリッド（16:9）3列 === */
+    .grid-h {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 8px 40px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .grid-h .card {
+      aspect-ratio: 16 / 9;
+    }
+
+    /* === 縦型グリッド（9:16）5列 === */
+    .grid-v {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      padding: 8px 40px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .grid-v .card {
+      aspect-ratio: 9 / 16;
+    }
+
+    /* mixセクションは横型→grid-h、縦型→grid-v に分離して描画（JSで処理） */
+
+    /* === カード === */
+    .card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: #f5f5f5;
+      border-radius: 4px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .card:hover {
+      transform: scale(1.06);
+      z-index: 10;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.18);
+    }
+    .card:hover img {
+      transform: scale(1.05);
+    }
+
+    /* カードオーバーレイ */
+    .card-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px 12px;
+      background: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .card:hover .card-info { opacity: 0; }
+    .card-info h3 {
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+    .card-info p {
+      font-size: 10px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 2px;
+    }
+
+    /* === フッター === */
+    footer {
+      text-align: center;
+      padding: 48px 40px;
+      border-top: 1px solid #eee;
+      margin-top: 24px;
+    }
+    footer .name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    footer .title {
+      font-size: 10px;
+      color: #999;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+    footer .links {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    footer .links a {
+      font-size: 10px;
+      color: #999;
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: color 0.3s;
+    }
+    footer .links a:hover { color: #222; }
+
+    /* === レスポンシブ === */
+    @media (max-width: 768px) {
+      header { padding: 16px 20px; }
+      .grid-h { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 8px 20px 16px; }
+      .grid-v { grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 8px 20px 16px; }
+      nav { gap: 16px; }
+      nav a { font-size: 10px; }
+    }
+    @media (max-width: 480px) {
+      .grid-h { grid-template-columns: 1fr; }
+      .grid-v { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* === フェードインアニメーション === */
+    .card {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.4s ease forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Takaharu Nozawa</div>
+    <nav>
+      <a href="/">Fashion</a>
+      <a href="/sns.html">SNS</a>
+      <a href="/others.html" class="active">Others</a>
+      <a href="/about.html">About</a>
+      <a href="mailto:nozawa.takaharu@gmail.com">Contact</a>
+    </nav>
+  </header>
+
+  <main id="content"></main>
+
+  <footer>
+    <div class="name">Takaharu Nozawa</div>
+    <div class="title">VIDEO PRODUCTION / DIRECTOR / EDITOR</div>
+    <div class="links">
+      <a href="https://www.instagram.com/takaharu_nozawa/" target="_blank">Instagram</a>
+      <a href="mailto:nozawa.takaharu@gmail.com">Email</a>
+    </div>
+  </footer>
+
+
+  <script>
+    // === セクションごとの作品データ ===
+    const sections = [
+      {
+        title: "Music Video",
+        key: "others_music",
+        works: [
+          { id: "CiRJ-o8GYrs", title: "Music Video 01", role: "撮影・編集", vid: "CiRJ-o8GYrs", thumbnail: "thumbnails/others_CiRJ-o8GYrs.jpg" },
+          { id: "mxhx3-2_oNI", title: "Music Video 02", role: "撮影・編集", vid: "mxhx3-2_oNI", thumbnail: "thumbnails/others_mxhx3-2_oNI.jpg" },
+          { id: "prMOB8C3FKo", title: "Music Video 03", role: "撮影・編集", vid: "prMOB8C3FKo", thumbnail: "thumbnails/others_prMOB8C3FKo.jpg" },
+          { id: "Cdfa274Stp4", title: "Music Video 04", role: "撮影・編集", vid: "Cdfa274Stp4", thumbnail: "thumbnails/others_Cdfa274Stp4.jpg" },
+          { id: "lO5TfBABrEA", title: "Music Video 05", role: "撮影・編集", vid: "lO5TfBABrEA", thumbnail: "thumbnails/others_lO5TfBABrEA.jpg" },
+          { id: "DX4R3P4QLeg", title: "Music Video 06", role: "撮影・編集", vid: "DX4R3P4QLeg", thumbnail: "thumbnails/others_DX4R3P4QLeg.jpg" },
+        ]
+      },
+      {
+        title: "Event",
+        key: "others_event",
+        layout: "mix",
+        works: [
+          { id: "gdBy3z_Q8S8", title: "新製品イベント", role: "撮影・編集", vid: "gdBy3z_Q8S8", thumbnail: "thumbnails/others_gdBy3z_Q8S8.jpg", vertical: true },
+          { id: "797FQqtDXAs", title: "Event 02", role: "撮影・編集", vid: "797FQqtDXAs", thumbnail: "thumbnails/others_797FQqtDXAs.jpg" },
+        ]
+      },
+      {
+        title: "店舗PR",
+        key: "others_shop",
+        layout: "mix",
+        works: [
+          { id: "YCME6t-CPoI", title: "店舗PR 01", role: "撮影・編集", vid: "YCME6t-CPoI", thumbnail: "thumbnails/others_YCME6t-CPoI.jpg" },
+          { id: "XteYuohq9uE", title: "店舗PR 02", role: "撮影・編集", vid: "XteYuohq9uE", thumbnail: "thumbnails/others_XteYuohq9uE.jpg" },
+          { id: "gCMxX_03DSI", title: "店舗PR 03", role: "撮影・編集", vid: "gCMxX_03DSI", thumbnail: "thumbnails/others_gCMxX_03DSI.jpg" },
+          { id: "Wbp9ENS8VqM", title: "店舗PR 04", role: "撮影・編集", vid: "Wbp9ENS8VqM", thumbnail: "thumbnails/others_Wbp9ENS8VqM.jpg" },
+          { id: "C8WcMlHPdFz", title: "店舗PR 05", role: "撮影・編集", url: "https://www.instagram.com/reel/C8WcMlHPdFz/", thumbnail: "thumbnails/others_C8WcMlHPdFz.jpg", vertical: true },
+          { id: "CsFumbCs6Jv", title: "店舗PR 06", role: "撮影・編集", url: "https://www.instagram.com/reel/CsFumbCs6Jv/", thumbnail: "thumbnails/others_CsFumbCs6Jv.jpg", vertical: true },
+        ]
+      },
+    ];
+
+    const content = document.getElementById('content');
+
+    function getThumb(work) {
+      if (work.thumbnail) return work.thumbnail;
+      if (work.vid) return `https://img.youtube.com/vi/${work.vid}/maxresdefault.jpg`;
+      return '';
+    }
+
+    // APIから並び順を取得して描画
+    async function init() {
+      for (const section of sections) {
+        try {
+          const res = await fetch(`/api/order?page=${section.key}`);
+          const json = await res.json();
+          if (json.order && json.order.length > 0) {
+            const ordered = [];
+            const remaining = [...section.works];
+            json.order.forEach(id => {
+              const idx = remaining.findIndex(w => w.id === id);
+              if (idx !== -1) ordered.push(remaining.splice(idx, 1)[0]);
+            });
+            ordered.push(...remaining);
+            section.works = ordered;
+          }
+        } catch(e) {}
+      }
+      renderSections();
+    }
+
+    function renderSections() {
+      sections.forEach(section => {
+        if (section.works.length === 0) return;
+
+        if (!section.hideTitle) {
+          const heading = document.createElement('h2');
+          heading.className = 'section-title';
+          heading.textContent = section.title;
+          content.appendChild(heading);
+        }
+
+        let grids = [];
+        if (section.layout === 'mix') {
+          const hWorks = section.works.filter(w => !w.vertical);
+          const vWorks = section.works.filter(w => w.vertical);
+          if (hWorks.length > 0) {
+            const gh = document.createElement('div');
+            gh.className = 'grid-h';
+            grids.push({ el: gh, works: hWorks });
+          }
+          if (vWorks.length > 0) {
+            const gv = document.createElement('div');
+            gv.className = 'grid-v';
+            grids.push({ el: gv, works: vWorks });
+          }
+        } else {
+          const grid = document.createElement('div');
+          grid.className = section.layout === 'vertical' ? 'grid-v' : 'grid-h';
+          grids.push({ el: grid, works: section.works });
+        }
+
+        grids.forEach(({ el: grid, works: gridWorks }) => {
+          gridWorks.forEach((work, i) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.animationDelay = `${i * 0.06}s`;
+
+            const thumb = getThumb(work);
+            if (thumb) {
+              const img = document.createElement('img');
+              img.src = thumb;
+              img.alt = work.title;
+              img.loading = 'lazy';
+              img.onerror = function() {
+                if (this.src.includes('maxresdefault')) {
+                  this.src = this.src.replace('maxresdefault', 'hqdefault');
+                }
+              };
+              card.appendChild(img);
+            } else {
+              const ph = document.createElement('div');
+              ph.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f0f0f0;';
+              ph.innerHTML = `<span style="font-size:11px;color:#aaa;letter-spacing:1px;text-align:center;padding:8px;">${work.title}</span>`;
+              card.appendChild(ph);
+            }
+
+            const info = document.createElement('div');
+            info.className = 'card-info';
+            info.innerHTML = `<h3>${work.title}</h3><p>${work.role}</p>`;
+            card.appendChild(info);
+
+            card.addEventListener('click', () => {
+              if (work.vid) {
+                window.open(`https://www.youtube.com/watch?v=${work.vid}`, '_blank');
+              } else if (work.url) {
+                window.open(work.url, '_blank');
+              }
+            });
+
+            grid.appendChild(card);
+          });
+
+          content.appendChild(grid);
+        });
+      });
+    }
+
+    init();
+  </script>
+
+</body>
+</html>
